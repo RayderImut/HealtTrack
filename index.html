@@ -1,12 +1,20 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HealthTrack | Smart Health Tracker</title>
+  <title>HealthTrack | Smart Health Tracker & Wellness Landing Page</title>
   <meta
     name="description"
-    content="HealthTrack adalah landing page tracker kesehatan untuk menghitung BMI, memantau statistik harian, dan menampilkan hasil analisis kesehatan."
+    content="HealthTrack adalah landing page kalkulator kesehatan statis untuk menghitung BMI (WHO & Asia-Pasifik), BMR/TDEE, kebutuhan air personal, makronutrisi, analisis gaya hidup, dan rekomendasi artikel kesehatan."
+  />
+  <meta property="og:title" content="HealthTrack | Smart Health Tracker" />
+  <meta property="og:description" content="Ukur kesehatan secara mandiri di browser: BMI WHO/Asia-Pasifik, BMR/TDEE, hidrasi personal, What-If simulator, dan rekomendasi artikel kesehatan." />
+  <meta property="og:type" content="website" />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%233fbf9f'/%3E%3Cstop offset='100%25' stop-color='%235ca8ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='system-ui,sans-serif' font-weight='800' font-size='34'%3EH%3C/text%3E%3C/svg%3E"
   />
   <link rel="stylesheet" href="css/style.css" />
 </head>
@@ -14,277 +22,742 @@
   <header class="navbar">
     <div class="container navbar__inner">
       <a class="brand" href="#home" aria-label="HealthTrack Home">
-        <span class="brand__mark">H</span>
+        <span class="brand__mark" aria-hidden="true">H</span>
         <span class="brand__text">
           <strong>HealthTrack</strong>
           <small>Smart Health Tracker</small>
         </span>
       </a>
 
-      <nav class="nav">
-        <a href="#about">About</a>
-        <a href="#tracker">Tracker</a>
-        <a href="#result">Result</a>
-        <a href="assets/articles/artikel_kesehatan.pdf" target="_blank" rel="noopener">
-          Artikel
-        </a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="#about" data-i18n="nav.about">Tentang</a>
+        <a href="#tracker" data-i18n="nav.tracker">Kalkulator</a>
+        <a href="#result" data-i18n="nav.result">Hasil</a>
+        <a href="#tools" data-i18n="nav.tools">Alat Bantu</a>
+        <a href="#articles" data-i18n="nav.articles">Artikel</a>
+        <a href="#faq" data-i18n="nav.faq">FAQ</a>
       </nav>
+
+      <div class="nav-controls" aria-label="Display preferences">
+        <div class="segmented" role="group" aria-label="Language switch">
+          <button type="button" class="segmented__btn is-active" data-lang="id">ID</button>
+          <button type="button" class="segmented__btn" data-lang="en">EN</button>
+        </div>
+
+        <div class="segmented" role="group" aria-label="Unit switch">
+          <button type="button" class="segmented__btn is-active" data-unit="metric" title="kg / cm / ml">kg/cm</button>
+          <button type="button" class="segmented__btn" data-unit="imperial" title="lb / ft / oz">lb/ft</button>
+        </div>
+
+        <button type="button" id="themeToggle" class="icon-btn" aria-label="Toggle dark mode" title="Toggle theme">
+          <span id="themeIcon" aria-hidden="true">🌙</span>
+        </button>
+      </div>
     </div>
   </header>
 
   <main id="home">
+    <!-- HERO -->
     <section class="hero">
       <div class="container hero__grid">
         <div class="hero__content">
-          <p class="eyebrow">Health dashboard · clean · easy to read</p>
-          <h1>Monitor gaya hidup sehatmu dengan tampilan yang rapi dan nyaman di mata.</h1>
-          <p class="hero__lead">
-            HealthTrack membantu menghitung BMI, menganalisis kesehatan, menampilkan status hasil,
-            dan memantau data harian secara sederhana namun tetap informatif.
+          <p class="eyebrow" data-i18n="hero.eyebrow">Dashboard kesehatan mandiri · 100% sisi browser · tanpa akun</p>
+          <h1 data-i18n="hero.title">Ukur dan pahami kondisi kesehatanmu dari data harian secara cepat &amp; personal.</h1>
+          <p class="hero__lead" data-i18n="hero.lead">
+            HealthTrack adalah landing page kalkulator kesehatan statis untuk menghitung BMI (WHO &amp; Asia-Pasifik),
+            BMR/TDEE, kebutuhan air personal, makronutrisi, analisis gaya hidup, hingga rekomendasi artikel kesehatan tepercaya.
           </p>
 
           <div class="hero__actions">
-            <a class="btn btn--primary" href="#tracker">Mulai Analisa</a>
-            <a class="btn btn--ghost" href="assets/articles/artikel_kesehatan.pdf" target="_blank" rel="noopener">
-              Buka Artikel
+            <a class="btn btn--primary" href="#tracker" data-i18n="hero.ctaStart">Mulai Analisa</a>
+            <button type="button" class="btn btn--soft" id="heroDemoBtn" data-i18n="hero.ctaDemo">Coba Data Contoh</button>
+            <a class="btn btn--ghost" href="assets/articles/artikel_kesehatan.pdf" target="_blank" rel="noopener noreferrer" data-i18n="hero.ctaPdf">
+              Buka PDF Umum
             </a>
           </div>
 
           <div class="hero__stats">
             <article class="mini-card">
-              <span class="mini-card__label">BMI</span>
-              <strong>Auto Hitung</strong>
+              <span class="mini-card__label" data-i18n="hero.card1Label">Standar BMI</span>
+              <strong data-i18n="hero.card1Value">WHO &amp; Asia-Pasifik</strong>
             </article>
             <article class="mini-card">
-              <span class="mini-card__label">Status</span>
-              <strong>Sehat / Perlu Perbaikan</strong>
+              <span class="mini-card__label" data-i18n="hero.card2Label">Kalkulator</span>
+              <strong data-i18n="hero.card2Value">BMI · TDEE · Air · Makro</strong>
             </article>
             <article class="mini-card">
-              <span class="mini-card__label">Artikel</span>
-              <strong>1 PDF Khusus</strong>
+              <span class="mini-card__label" data-i18n="hero.card3Label">Privasi</span>
+              <strong data-i18n="hero.card3Value">100% Tanpa Database</strong>
             </article>
           </div>
         </div>
 
-        <aside class="hero__panel" aria-label="Ringkasan dashboard">
+        <aside class="hero__panel" aria-label="Session summary">
           <div class="panel-card panel-card--accent">
-            <p class="panel-card__label">Health Summary</p>
-            <h2>Analisis cepat untuk data harianmu</h2>
-            <p>
-              Masukkan berat, tinggi, air minum, tidur, langkah harian, dan mood.
-              Hasil akan tampil otomatis setelah tombol analisa ditekan.
+            <p class="panel-card__label" data-i18n="hero.panelLabel">Ringkasan Sesi</p>
+            <h2 data-i18n="hero.panelTitle">Analisis instan dari datamu sendiri</h2>
+            <p data-i18n="hero.panelDesc">
+              Isi data di kalkulator atau klik "Coba Data Contoh". Semua hitungan berjalan langsung di browser tanpa mengirim data ke server.
             </p>
           </div>
 
           <div class="panel-grid">
             <div class="panel-stat">
-              <span>Water</span>
-              <strong id="previewWater">0 ml</strong>
+              <span data-i18n="hero.previewBmi">BMI</span>
+              <strong id="previewBmi">—</strong>
             </div>
             <div class="panel-stat">
-              <span>Sleep</span>
-              <strong id="previewSleep">0 Jam</strong>
+              <span data-i18n="hero.previewScore">Health Score</span>
+              <strong id="previewScore">—</strong>
             </div>
             <div class="panel-stat">
-              <span>Steps</span>
-              <strong id="previewSteps">0</strong>
+              <span data-i18n="hero.previewWater">Target Air</span>
+              <strong id="previewWater">—</strong>
             </div>
             <div class="panel-stat">
-              <span>Mood</span>
-              <strong id="previewMood">-</strong>
+              <span data-i18n="hero.previewCalories">Kalori (TDEE)</span>
+              <strong id="previewCalories">—</strong>
             </div>
           </div>
         </aside>
       </div>
     </section>
 
+    <!-- ABOUT -->
     <section id="about" class="section">
       <div class="container">
         <div class="section__head">
-          <p class="eyebrow">About HealTrack</p>
-          <h2>Fungsi utama yang langsung kelihatan dan tidak bertele-tele.</h2>
+          <p class="eyebrow" data-i18n="about.eyebrow">Tentang HealthTrack</p>
+          <h2 data-i18n="about.title">Pengukuran kesehatan menyeluruh hanya dari informasi yang kamu ketahui sendiri.</h2>
         </div>
 
         <div class="feature-grid">
           <article class="feature-card">
-            <h3>BMI Calculator</h3>
-            <p>Hitung Body Mass Index berdasarkan berat dan tinggi badan.</p>
+            <h3 data-i18n="about.c1Title">Analisis Tubuh &amp; Kalori</h3>
+            <p data-i18n="about.c1Desc">Hitung BMI standar WHO atau Asia-Pasifik, rentang berat badan ideal, BMR, TDEE, makronutrisi, hingga estimasi lemak tubuh &amp; rasio pinggang.</p>
           </article>
 
           <article class="feature-card">
-            <h3>Daily Tracking</h3>
-            <p>Masukkan data air minum, tidur, langkah, dan mood harian.</p>
+            <h3 data-i18n="about.c2Title">Target Personal &amp; Simulasi</h3>
+            <p data-i18n="about.c2Desc">Kebutuhan air menyesuaikan berat badan &amp; aktivitas. Gunakan What-If Simulator untuk melihat kenaikan skor jika kebiasaanmu membaik.</p>
           </article>
 
           <article class="feature-card">
-            <h3>Dynamic Result</h3>
-            <p>Hasil analisis berubah mengikuti data yang kamu masukkan.</p>
+            <h3 data-i18n="about.c3Title">Rekomendasi Artikel Otomatis</h3>
+            <p data-i18n="about.c3Desc">Jika terdeteksi masalah seperti kurang tidur atau kurang minum, sistem langsung menyorot tautan artikel kesehatan tepercaya dari internet.</p>
           </article>
         </div>
       </div>
     </section>
 
+    <!-- CALCULATOR & RESULT -->
     <section id="tracker" class="section section--soft">
       <div class="container">
-        <div class="section__head">
-          <p class="eyebrow">Health Calculator</p>
-          <h2>Masukkan data lalu klik analisa kesehatan.</h2>
+        <div class="section__head section__head--row">
+          <div>
+            <p class="eyebrow" data-i18n="tracker.eyebrow">Health Calculator</p>
+            <h2 data-i18n="tracker.title">Masukkan datamu lalu klik Analisa Kesehatan.</h2>
+          </div>
+
+          <div class="calc-toggles">
+            <div class="segmented" role="group" aria-label="Check mode">
+              <button type="button" class="segmented__btn is-active" data-mode="quick" data-i18n="tracker.modeQuick">Cek Cepat</button>
+              <button type="button" class="segmented__btn" data-mode="deep" data-i18n="tracker.modeDeep">Cek Lengkap</button>
+            </div>
+
+            <div class="segmented" role="group" aria-label="BMI standard">
+              <button type="button" class="segmented__btn is-active" data-bmi-std="asia" data-i18n="tracker.bmiAsia">Asia-Pasifik (Kemenkes)</button>
+              <button type="button" class="segmented__btn" data-bmi-std="who" data-i18n="tracker.bmiWho">WHO Global</button>
+            </div>
+          </div>
         </div>
 
         <div class="tracker-layout">
-          <form class="tracker-card" id="healthForm">
+          <!-- FORM -->
+          <form class="tracker-card" id="healthForm" novalidate>
+            <div class="form-group-title" data-i18n="tracker.sectionBasic">Data Utama</div>
+
             <div class="form-grid">
               <label class="field">
-                <span>Weight (kg)</span>
-                <input type="number" id="weight" min="1" step="0.1" placeholder="Contoh: 70" required />
+                <span id="weightLabel">Berat Badan (kg)</span>
+                <input type="number" id="weight" min="20" max="300" step="0.1" placeholder="68" required />
+                <small class="field__error" id="err-weight" role="alert"></small>
+              </label>
+
+              <!-- Metric height -->
+              <label class="field" id="heightMetricGroup">
+                <span id="heightLabel">Tinggi Badan (cm)</span>
+                <input type="number" id="height" min="80" max="250" step="0.1" placeholder="170" required />
+                <small class="field__error" id="err-height" role="alert"></small>
+              </label>
+
+              <!-- Imperial height (ft + in) -->
+              <div class="field is-hidden" id="heightImperialGroup">
+                <span data-i18n="tracker.heightImperialFt">Tinggi (ft / in)</span>
+                <div class="split-inputs">
+                  <input type="number" id="heightFt" min="2" max="8" step="1" placeholder="5" aria-label="Feet" />
+                  <input type="number" id="heightIn" min="0" max="11.9" step="0.1" placeholder="7" aria-label="Inches" />
+                </div>
+                <small class="field__error" id="err-heightImp" role="alert"></small>
+              </div>
+
+              <label class="field">
+                <span id="waterLabel">Air Minum Hari Ini (ml)</span>
+                <input type="number" id="water" min="0" max="10000" step="50" placeholder="2000" required />
+                <small class="field__error" id="err-water" role="alert"></small>
               </label>
 
               <label class="field">
-                <span>Height (cm)</span>
-                <input type="number" id="height" min="1" step="0.1" placeholder="Contoh: 175" required />
+                <span data-i18n="tracker.sleep">Durasi Tidur (jam)</span>
+                <input type="number" id="sleep" min="0" max="24" step="0.5" placeholder="7.5" required />
+                <small class="field__error" id="err-sleep" role="alert"></small>
               </label>
 
               <label class="field">
-                <span>Water Intake (ml)</span>
-                <input type="number" id="water" min="0" step="1" placeholder="Contoh: 2000" required />
+                <span data-i18n="tracker.steps">Langkah Harian</span>
+                <input type="number" id="steps" min="0" max="100000" step="100" placeholder="8000" required />
+                <small class="field__error" id="err-steps" role="alert"></small>
               </label>
 
               <label class="field">
-                <span>Sleep Hours</span>
-                <input type="number" id="sleep" min="0" step="0.1" placeholder="Contoh: 7.5" required />
-              </label>
-
-              <label class="field">
-                <span>Daily Steps</span>
-                <input type="number" id="steps" min="0" step="1" placeholder="Contoh: 8000" required />
-              </label>
-
-              <label class="field">
-                <span>Mood</span>
+                <span data-i18n="tracker.mood">Mood Hari Ini</span>
                 <select id="mood" required>
-                  <option value="" selected disabled>Pilih mood</option>
-                  <option value="Happy">Happy</option>
-                  <option value="Normal">Normal</option>
-                  <option value="Tired">Tired</option>
-                  <option value="Stress">Stress</option>
+                  <option value="" selected disabled data-i18n="tracker.moodPlaceholder">Pilih mood</option>
+                  <option value="Happy" data-i18n="tracker.moodHappy">Bahagia / Bugar</option>
+                  <option value="Normal" data-i18n="tracker.moodNormal">Normal / Stabil</option>
+                  <option value="Tired" data-i18n="tracker.moodTired">Lelah / Kurang Energi</option>
+                  <option value="Stress" data-i18n="tracker.moodStress">Stres / Tertekan</option>
+                </select>
+                <small class="field__error" id="err-mood" role="alert"></small>
+              </label>
+            </div>
+
+            <div class="form-group-title" data-i18n="tracker.sectionProfile">Profil Personal (untuk BMR, TDEE &amp; Target Ideal)</div>
+
+            <div class="form-grid">
+              <label class="field">
+                <span data-i18n="tracker.age">Usia (tahun)</span>
+                <input type="number" id="age" min="10" max="100" step="1" value="25" required />
+                <small class="field__error" id="err-age" role="alert"></small>
+              </label>
+
+              <label class="field">
+                <span data-i18n="tracker.gender">Jenis Kelamin</span>
+                <select id="gender">
+                  <option value="male" data-i18n="tracker.genderMale">Laki-laki</option>
+                  <option value="female" data-i18n="tracker.genderFemale">Perempuan</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span data-i18n="tracker.activity">Tingkat Aktivitas</span>
+                <select id="activity">
+                  <option value="sedentary" data-i18n="tracker.actSedentary">Jarang Gerak (kerja duduk)</option>
+                  <option value="light" selected data-i18n="tracker.actLight">Ringan (olahraga 1–3x/minggu)</option>
+                  <option value="moderate" data-i18n="tracker.actModerate">Sedang (olahraga 3–5x/minggu)</option>
+                  <option value="active" data-i18n="tracker.actActive">Aktif (olahraga 6–7x/minggu)</option>
+                  <option value="athlete" data-i18n="tracker.actAthlete">Sangat Aktif / Atlet</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span data-i18n="tracker.goal">Tujuan Kesehatan</span>
+                <select id="goal">
+                  <option value="lose" data-i18n="tracker.goalLose">Turun Berat Badan (Defisit)</option>
+                  <option value="maintain" selected data-i18n="tracker.goalMaintain">Jaga Berat Badan (Stabil)</option>
+                  <option value="gain" data-i18n="tracker.goalGain">Naik Massa Otot (Surplus)</option>
                 </select>
               </label>
             </div>
 
-            <button type="submit" class="btn btn--primary btn--full">
-              Analisa Kesehatan
-            </button>
+            <!-- DEEP CHECK SECTION -->
+            <div id="deepSection" class="deep-section is-hidden">
+              <div class="form-group-title" data-i18n="tracker.sectionDeep">Data Lanjutan (Opsional — Akurasi Lebih Tinggi)</div>
+              <div class="form-grid">
+                <label class="field">
+                  <span id="waistLabel">Lingkar Pinggang (cm, opsional)</span>
+                  <input type="number" id="waist" min="40" max="200" step="0.5" placeholder="80" />
+                </label>
+
+                <label class="field">
+                  <span id="neckLabel">Lingkar Leher (cm, opsional)</span>
+                  <input type="number" id="neck" min="20" max="70" step="0.5" placeholder="37" />
+                </label>
+
+                <label class="field" id="hipField">
+                  <span id="hipLabel">Lingkar Pinggul (cm, opsional - wanita)</span>
+                  <input type="number" id="hip" min="50" max="200" step="0.5" placeholder="95" />
+                </label>
+
+                <label class="field">
+                  <span data-i18n="tracker.rhr">Detak Jantung Istirahat (bpm, opsional)</span>
+                  <input type="number" id="rhr" min="35" max="130" step="1" placeholder="68" />
+                </label>
+
+                <label class="field">
+                  <span data-i18n="tracker.exerciseMin">Olahraga per Minggu (menit)</span>
+                  <input type="number" id="exerciseMin" min="0" max="1500" step="10" value="90" />
+                </label>
+
+                <label class="field">
+                  <span data-i18n="tracker.veggies">Porsi Sayur &amp; Buah / Hari</span>
+                  <input type="number" id="veggies" min="0" max="15" step="1" value="3" />
+                </label>
+
+                <label class="field">
+                  <span data-i18n="tracker.sleepQuality">Kualitas Tidur</span>
+                  <select id="sleepQuality">
+                    <option value="good" data-i18n="tracker.sqGood">Nyenyak &amp; segar saat bangun</option>
+                    <option value="fair" selected data-i18n="tracker.sqFair">Cukup baik</option>
+                    <option value="poor" data-i18n="tracker.sqPoor">Sering terbangun / tidak nyenyak</option>
+                  </select>
+                </label>
+
+                <label class="field">
+                  <span data-i18n="tracker.smoking">Kebiasaan Merokok</span>
+                  <select id="smoking">
+                    <option value="no" selected data-i18n="tracker.smokeNo">Tidak merokok</option>
+                    <option value="occasional" data-i18n="tracker.smokeOccasional">Kadang-kadang</option>
+                    <option value="daily" data-i18n="tracker.smokeDaily">Merokok rutin</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+
+            <p id="formBannerError" class="form-banner-error is-hidden" role="alert"></p>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn--primary btn--grow" data-i18n="tracker.submit">
+                Analisa Kesehatan
+              </button>
+              <button type="button" class="btn btn--soft" id="formDemoBtn" data-i18n="tracker.demoBtn">
+                Data Contoh
+              </button>
+              <button type="button" class="btn btn--ghost" id="resetBtn" data-i18n="tracker.resetBtn">
+                Reset
+              </button>
+            </div>
           </form>
 
+          <!-- RESULT -->
           <aside id="result" class="result-card" aria-live="polite">
             <div class="result-card__head">
-              <p class="eyebrow">Health Analysis Result</p>
-              <h2>Hasil Analisis</h2>
-            </div>
-
-            <div class="result-metrics">
-              <div class="metric">
-                <span>BMI Result</span>
-                <strong id="bmiValue">0.0</strong>
-                <small id="bmiCategory">Menunggu perhitungan...</small>
+              <div>
+                <p class="eyebrow" data-i18n="result.eyebrow">Hasil Analisis Kesehatan</p>
+                <h2 data-i18n="result.title">Ringkasan Kondisi Tubuhmu</h2>
               </div>
-
-              <div class="metric">
-                <span>Health Score</span>
-                <strong id="healthScore">0%</strong>
-                <small id="healthLevel">Menunggu analisis...</small>
+              <div class="result-actions no-print">
+                <button type="button" class="btn btn--xs btn--ghost" id="copyResultBtn" disabled data-i18n="result.copyBtn">Salin Ringkasan</button>
+                <button type="button" class="btn btn--xs btn--ghost" id="printResultBtn" disabled data-i18n="result.printBtn">Cetak / Simpan PDF</button>
               </div>
             </div>
 
+            <!-- Gauge + Core Metrics -->
+            <div class="result-top">
+              <div class="gauge-wrap" aria-label="Health score gauge">
+                <svg class="gauge" viewBox="0 0 140 140">
+                  <circle class="gauge__track" cx="70" cy="70" r="56"></circle>
+                  <circle class="gauge__fill" id="scoreGaugeRing" cx="70" cy="70" r="56" stroke-dasharray="351.86" stroke-dashoffset="351.86"></circle>
+                </svg>
+                <div class="gauge__center">
+                  <strong id="healthScore">—</strong>
+                  <small id="healthLevel" data-i18n="result.scoreLabel">Skor Kesehatan</small>
+                </div>
+              </div>
+
+              <div class="result-metrics">
+                <div class="metric">
+                  <span data-i18n="result.bmiLabel">Indeks Massa Tubuh (BMI)</span>
+                  <strong id="bmiValue">—</strong>
+                  <small id="bmiCategory">—</small>
+                </div>
+                <div class="metric">
+                  <span data-i18n="result.idealWeightLabel">Berat Badan Ideal</span>
+                  <strong id="idealWeightValue">—</strong>
+                  <small id="idealWeightNote">—</small>
+                </div>
+                <div class="metric metric--full">
+                  <span data-i18n="result.waterTargetLabel">Target Air Personal</span>
+                  <strong id="waterTargetValue">—</strong>
+                  <small id="waterTargetNote">—</small>
+                </div>
+              </div>
+            </div>
+
+            <!-- Status Box (uses --status-accent!) -->
             <div class="status-box" id="statusBox">
-              <h3 id="statusTitle">Belum ada hasil</h3>
-              <p id="statusSummary">
-                Isi data di sebelah kiri lalu tekan tombol analisa kesehatan.
+              <h3 id="statusTitle" data-i18n="result.waitingTitle">Menunggu data kesehatanmu</h3>
+              <p id="statusSummary" data-i18n="result.waitingSubtitle">
+                Isi form di sebelah kiri lalu tekan "Analisa Kesehatan" atau klik "Data Contoh" untuk melihat simulasi hasil lengkap.
               </p>
-              <ul id="statusPoints" class="status-list">
-                <li>Masukkan semua data dengan benar.</li>
-                <li>Hasil akan menyesuaikan kondisi tubuhmu.</li>
-                <li>Artikel kesehatan tersedia di menu atas.</li>
-              </ul>
+
+              <div id="breakdownContainer" class="breakdown is-hidden">
+                <h4 data-i18n="result.breakdownTitle">Rincian Skor per Kategori</h4>
+                <div id="breakdownBars" class="breakdown__list"></div>
+              </div>
+
+              <div class="priority-wrap">
+                <h4 id="priorityHeading" class="is-hidden" data-i18n="result.priorityTitle">3 Aksi Prioritas Untukmu</h4>
+                <ul id="statusPoints" class="status-list"></ul>
+              </div>
             </div>
+
+            <!-- Recommended External Online Articles Based on Result -->
+            <div id="recommendedArticlesWrap" class="rec-articles is-hidden">
+              <h3 data-i18n="result.recommendedArticlesTitle">Artikel Rekomendasi Sesuai Hasilmu</h3>
+              <p class="rec-articles__sub" data-i18n="result.recommendedArticlesSubtitle">
+                Berdasarkan hasil analisis, berikut bacaan tepercaya dari internet yang paling relevan dengan kondisimu saat ini:
+              </p>
+              <div id="recommendedArticlesList" class="rec-articles__grid"></div>
+            </div>
+
+            <p class="disclaimer" data-i18n="result.disclaimer">
+              Catatan Medis: HealthTrack bersifat edukatif dan hanya memberikan estimasi berdasarkan data mandiri. Hasil ini bukan diagnosis medis dan tidak menggantikan konsultasi dengan dokter atau tenaga kesehatan profesional.
+            </p>
           </aside>
         </div>
       </div>
     </section>
 
-    <section class="section">
+    <!-- PERSONAL NUTRITION, BODY COMPOSITION & TARGET COMPARISON -->
+    <section id="metrics" class="section">
       <div class="container">
         <div class="section__head">
-          <p class="eyebrow">Daily Statistics</p>
-          <h2>Statistik harian yang ringkas dan mudah dibaca.</h2>
+          <p class="eyebrow" data-i18n="metrics.eyebrow">Metrik Tubuh &amp; Nutrisi Personal</p>
+          <h2 data-i18n="metrics.title">Estimasi kalori, makronutrisi, komposisi tubuh, dan perbandingan target.</h2>
         </div>
 
-        <div class="stats-grid">
-          <article class="stat-card">
-            <span>Water</span>
-            <strong id="statWater">0 ml</strong>
-          </article>
+        <div class="metrics-dashboard">
+          <div class="stats-grid stats-grid--3">
+            <article class="stat-card">
+              <span data-i18n="metrics.bmrTitle">BMR (Kalori Dasar)</span>
+              <strong id="bmrValue">—</strong>
+              <small data-i18n="metrics.bmrSub">Energi minimum saat istirahat total</small>
+            </article>
 
-          <article class="stat-card">
-            <span>Sleep</span>
-            <strong id="statSleep">0 Jam</strong>
-          </article>
+            <article class="stat-card">
+              <span data-i18n="metrics.tdeeTitle">TDEE (Kalori Harian)</span>
+              <strong id="tdeeValue">—</strong>
+              <small data-i18n="metrics.tdeeSub">Kebutuhan kalori sesuai aktivitas</small>
+            </article>
 
-          <article class="stat-card">
-            <span>Steps</span>
-            <strong id="statSteps">0</strong>
-          </article>
+            <article class="stat-card stat-card--accent">
+              <span data-i18n="metrics.targetCalTitle">Target Kalori Tujuan</span>
+              <strong id="targetCalValue">—</strong>
+              <small id="targetCalNote">—</small>
+            </article>
+          </div>
 
-          <article class="stat-card">
-            <span>Mood</span>
-            <strong id="statMood">-</strong>
+          <div class="two-col-grid">
+            <!-- Macros -->
+            <article class="info-card">
+              <h3 data-i18n="metrics.macroTitle">Estimasi Makronutrisi Harian</h3>
+              <div class="macro-grid">
+                <div class="macro-pill macro-pill--p">
+                  <span data-i18n="metrics.protein">Protein</span>
+                  <strong id="macroProtein">—</strong>
+                </div>
+                <div class="macro-pill macro-pill--c">
+                  <span data-i18n="metrics.carbs">Karbohidrat</span>
+                  <strong id="macroCarbs">—</strong>
+                </div>
+                <div class="macro-pill macro-pill--f">
+                  <span data-i18n="metrics.fat">Lemak</span>
+                  <strong id="macroFat">—</strong>
+                </div>
+              </div>
+              <div class="macro-bar" aria-hidden="true">
+                <span id="macroBarP" style="width:30%"></span>
+                <span id="macroBarC" style="width:45%"></span>
+                <span id="macroBarF" style="width:25%"></span>
+              </div>
+            </article>
+
+            <!-- Body Composition & Heart Rate -->
+            <article class="info-card">
+              <h3 data-i18n="metrics.bodyCompTitle">Komposisi Tubuh &amp; Jantung</h3>
+              <dl class="kv-list">
+                <div>
+                  <dt data-i18n="metrics.whtrLabel">Rasio Pinggang/Tinggi (WHtR)</dt>
+                  <dd id="whtrValue" data-i18n="metrics.notProvided">Isi di mode Cek Lengkap</dd>
+                </div>
+                <div>
+                  <dt data-i18n="metrics.bodyFatLabel">Estimasi Lemak Tubuh (US Navy)</dt>
+                  <dd id="bodyFatValue" data-i18n="metrics.notProvided">Isi di mode Cek Lengkap</dd>
+                </div>
+                <div>
+                  <dt data-i18n="metrics.hrZoneLabel">Zona Detak Jantung Latihan</dt>
+                  <dd id="hrZoneValue">—</dd>
+                </div>
+              </dl>
+            </article>
+          </div>
+
+          <!-- Comparison Table -->
+          <article class="info-card">
+            <h3 data-i18n="metrics.compareTitle">Saat Ini vs Target Ideal</h3>
+            <div class="table-wrap">
+              <table class="compare-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="metrics.colMetric">Metrik</th>
+                    <th data-i18n="metrics.colCurrent">Saat Ini</th>
+                    <th data-i18n="metrics.colTarget">Target Ideal</th>
+                    <th data-i18n="metrics.colGap">Status / Selisih</th>
+                  </tr>
+                </thead>
+                <tbody id="compareTableBody">
+                  <tr>
+                    <td data-i18n="metrics.rowWater">Air Minum</td>
+                    <td>—</td><td>—</td><td>—</td>
+                  </tr>
+                  <tr>
+                    <td data-i18n="metrics.rowSleep">Durasi Tidur</td>
+                    <td>—</td><td>—</td><td>—</td>
+                  </tr>
+                  <tr>
+                    <td data-i18n="metrics.rowSteps">Langkah Harian</td>
+                    <td>—</td><td>—</td><td>—</td>
+                  </tr>
+                  <tr>
+                    <td data-i18n="metrics.rowWeight">Berat Badan</td>
+                    <td>—</td><td>—</td><td>—</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </article>
         </div>
       </div>
     </section>
 
+    <!-- VISUALIZATION & WHAT-IF SIMULATOR -->
     <section class="section section--soft">
       <div class="container">
         <div class="section__head">
-          <p class="eyebrow">Health Progress</p>
-          <h2>Visualisasi sederhana untuk data harian.</h2>
+          <p class="eyebrow" data-i18n="charts.eyebrow">Visualisasi &amp; Simulasi Interaktif</p>
+          <h2 data-i18n="charts.title">Grafik pencapaian target, keseimbangan kesehatan, dan simulator What-If.</h2>
         </div>
 
-        <div class="chart-card">
-          <canvas id="healthCanvas" width="1100" height="360" aria-label="Chart kesehatan" role="img"></canvas>
-          <div class="chart-legend">
-            <span><i class="dot dot--water"></i>Water</span>
-            <span><i class="dot dot--sleep"></i>Sleep</span>
-            <span><i class="dot dot--steps"></i>Steps</span>
+        <div class="charts-grid">
+          <div class="chart-card">
+            <h3 data-i18n="charts.barTitle">Pencapaian Target Harian (%)</h3>
+            <p class="chart-sub" data-i18n="charts.barDesc">Arahkan kursor ke batang grafik untuk melihat detail. Penanda &gt;100% muncul jika melebihi target.</p>
+            <canvas id="healthCanvas" width="680" height="320" aria-label="Daily progress bar chart" role="img"></canvas>
           </div>
+
+          <div class="chart-card">
+            <h3 data-i18n="charts.radarTitle">Radar Keseimbangan Kesehatan</h3>
+            <p class="chart-sub" data-i18n="charts.radarDesc">Menunjukkan keseimbangan seluruh dimensi kesehatanmu secara sekilas.</p>
+            <canvas id="radarCanvas" width="420" height="320" aria-label="Health balance radar chart" role="img"></canvas>
+          </div>
+        </div>
+
+        <!-- WHAT-IF SIMULATOR -->
+        <div class="simulator-card no-print">
+          <div class="simulator-head">
+            <div>
+              <h3 data-i18n="charts.whatIfTitle">Simulasi Interaktif (What-If)</h3>
+              <p class="chart-sub" data-i18n="charts.whatIfDesc">Geser slider di bawah untuk melihat bagaimana perubahan kebiasaan harian menaikkan Health Score-mu secara real-time.</p>
+            </div>
+            <div class="simulator-score">
+              <span data-i18n="charts.simProjected">Proyeksi Skor</span>
+              <strong id="simScoreValue">—</strong>
+              <small id="simScoreDelta">—</small>
+            </div>
+          </div>
+
+          <div class="simulator-sliders">
+            <label class="slider-field">
+              <div class="slider-field__top">
+                <span data-i18n="charts.simWater">Air Minum</span>
+                <strong id="simWaterVal">2000 ml</strong>
+              </div>
+              <input type="range" id="simWater" min="0" max="4500" step="100" value="2000" />
+            </label>
+
+            <label class="slider-field">
+              <div class="slider-field__top">
+                <span data-i18n="charts.simSleep">Durasi Tidur</span>
+                <strong id="simSleepVal">7.5 jam</strong>
+              </div>
+              <input type="range" id="simSleep" min="3" max="12" step="0.5" value="7.5" />
+            </label>
+
+            <label class="slider-field">
+              <div class="slider-field__top">
+                <span data-i18n="charts.simSteps">Langkah Harian</span>
+                <strong id="simStepsVal">8000</strong>
+              </div>
+              <input type="range" id="simSteps" min="0" max="20000" step="100" value="8000" />
+            </label>
+          </div>
+
+          <button type="button" class="btn btn--xs btn--ghost" id="simResetBtn" data-i18n="charts.simReset">Kembalikan ke Data Asli</button>
         </div>
       </div>
     </section>
 
-    <section class="section">
-      <div class="container article-banner">
-        <div>
-          <p class="eyebrow">Artikel</p>
-          <h2>Hanya satu artikel PDF, langsung dibuka saat menu diklik.</h2>
-          <p>
-            Nama file yang dipakai: <strong>artikel_kesehatan.pdf</strong>.
-          </p>
+    <!-- QUICK TOOLS: BEDTIME CALCULATOR & MINI STRESS CHECK -->
+    <section id="tools" class="section no-print">
+      <div class="container">
+        <div class="section__head">
+          <p class="eyebrow" data-i18n="tools.eyebrow">Alat Bantu Kesehatan Cepat</p>
+          <h2 data-i18n="tools.title">Kalkulator jam tidur ideal &amp; cek tingkat stres singkat.</h2>
         </div>
 
-        <a class="btn btn--primary" href="assets/articles/artikel_kesehatan.pdf" target="_blank" rel="noopener">
-          Buka Artikel Kesehatan
-        </a>
+        <div class="two-col-grid">
+          <!-- Bedtime Calculator -->
+          <article class="info-card">
+            <h3 data-i18n="tools.bedtimeTitle">Kalkulator Jam Tidur Ideal</h3>
+            <p class="chart-sub" data-i18n="tools.bedtimeDesc">Pilih jam bangun yang kamu inginkan. Sistem menghitung waktu tidur terbaik berdasarkan siklus tidur 90 menit (+15 menit untuk terlelap).</p>
+
+            <label class="field bedtime-input">
+              <span data-i18n="tools.wakeLabel">Ingin bangun pukul:</span>
+              <input type="time" id="wakeTime" value="06:00" />
+            </label>
+
+            <p class="bedtime-caption" data-i18n="tools.bedtimeResultLabel">Rekomendasi waktu mulai tidur:</p>
+            <div id="bedtimeList" class="bedtime-grid"></div>
+          </article>
+
+          <!-- Mini Stress Check -->
+          <article class="info-card">
+            <h3 data-i18n="tools.stressTitle">Cek Tingkat Stres Singkat</h3>
+            <p class="chart-sub" data-i18n="tools.stressDesc">Jawab 4 pertanyaan cepat tentang kondisimu dalam 7 hari terakhir (skala 0–3).</p>
+
+            <div class="stress-list" id="stressQuiz">
+              <label class="stress-item">
+                <span data-i18n="tools.stressQ1">Seberapa sering kamu merasa kewalahan dengan tugas atau tanggung jawab harian?</span>
+                <select class="stress-select" data-q="0">
+                  <option value="0" data-i18n="tools.stressOpt0">Tidak pernah</option>
+                  <option value="1" selected data-i18n="tools.stressOpt1">Kadang-kadang</option>
+                  <option value="2" data-i18n="tools.stressOpt2">Cukup sering</option>
+                  <option value="3" data-i18n="tools.stressOpt3">Hampir setiap hari</option>
+                </select>
+              </label>
+
+              <label class="stress-item">
+                <span data-i18n="tools.stressQ2">Seberapa sering pikiran terasa sulit berhenti atau gelisah saat akan istirahat?</span>
+                <select class="stress-select" data-q="1">
+                  <option value="0" data-i18n="tools.stressOpt0">Tidak pernah</option>
+                  <option value="1" selected data-i18n="tools.stressOpt1">Kadang-kadang</option>
+                  <option value="2" data-i18n="tools.stressOpt2">Cukup sering</option>
+                  <option value="3" data-i18n="tools.stressOpt3">Hampir setiap hari</option>
+                </select>
+              </label>
+
+              <label class="stress-item">
+                <span data-i18n="tools.stressQ3">Seberapa sering kamu merasa mudah tersinggung atau kehilangan fokus?</span>
+                <select class="stress-select" data-q="2">
+                  <option value="0" selected data-i18n="tools.stressOpt0">Tidak pernah</option>
+                  <option value="1" data-i18n="tools.stressOpt1">Kadang-kadang</option>
+                  <option value="2" data-i18n="tools.stressOpt2">Cukup sering</option>
+                  <option value="3" data-i18n="tools.stressOpt3">Hampir setiap hari</option>
+                </select>
+              </label>
+
+              <label class="stress-item">
+                <span data-i18n="tools.stressQ4">Seberapa sering tubuh terasa tegang (leher, bahu, atau kepala) akibat tekanan?</span>
+                <select class="stress-select" data-q="3">
+                  <option value="0" selected data-i18n="tools.stressOpt0">Tidak pernah</option>
+                  <option value="1" data-i18n="tools.stressOpt1">Kadang-kadang</option>
+                  <option value="2" data-i18n="tools.stressOpt2">Cukup sering</option>
+                  <option value="3" data-i18n="tools.stressOpt3">Hampir setiap hari</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="stress-result" id="stressResultBox">
+              <strong id="stressScoreText">Skor Stres: 2 / 12</strong>
+              <p id="stressAdviceText"></p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- HEALTH ARTICLE LIBRARY + DEFAULT GENERAL PDF -->
+    <section id="articles" class="section section--soft no-print">
+      <div class="container">
+        <div class="section__head">
+          <p class="eyebrow" data-i18n="library.eyebrow">Pustaka Artikel Kesehatan</p>
+          <h2 data-i18n="library.title">Bacaan tepercaya dari internet &amp; panduan PDF umum.</h2>
+        </div>
+
+        <!-- Default General PDF Banner -->
+        <div class="article-banner">
+          <div>
+            <p class="eyebrow" data-i18n="library.pdfEyebrow">Artikel PDF Default (Umum)</p>
+            <h3 data-i18n="library.pdfTitle">Panduan Umum Gaya Hidup Sehat</h3>
+            <p data-i18n="library.pdfDesc">
+              Dokumen ringkas bawaan HealthTrack yang dapat dibuka langsung di browser atau diunduh untuk dibaca kapan saja.
+            </p>
+          </div>
+          <div class="article-banner__actions">
+            <a class="btn btn--primary" href="assets/articles/artikel_kesehatan.pdf" target="_blank" rel="noopener noreferrer" data-i18n="library.pdfOpen">
+              Buka PDF
+            </a>
+            <a class="btn btn--ghost" href="assets/articles/artikel_kesehatan.pdf" download="artikel_kesehatan.pdf" data-i18n="library.pdfDownload">
+              Unduh PDF
+            </a>
+          </div>
+        </div>
+
+        <!-- Topic Filters -->
+        <div class="filter-bar" role="group" aria-label="Article topic filter">
+          <button type="button" class="filter-pill is-active" data-topic="all" data-i18n="library.filterAll">Semua Topik</button>
+          <button type="button" class="filter-pill" data-topic="nutrition" data-i18n="library.filterNutrition">Nutrisi &amp; BMI</button>
+          <button type="button" class="filter-pill" data-topic="hydration" data-i18n="library.filterHydration">Hidrasi</button>
+          <button type="button" class="filter-pill" data-topic="sleep" data-i18n="library.filterSleep">Tidur</button>
+          <button type="button" class="filter-pill" data-topic="activity" data-i18n="library.filterActivity">Olahraga</button>
+          <button type="button" class="filter-pill" data-topic="mental" data-i18n="library.filterMental">Kesehatan Mental</button>
+        </div>
+
+        <div id="articleLibraryGrid" class="library-grid"></div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="section no-print">
+      <div class="container">
+        <div class="section__head">
+          <p class="eyebrow" data-i18n="faq.eyebrow">FAQ &amp; Transparansi Rumus</p>
+          <h2 data-i18n="faq.title">Bagaimana HealthTrack menghitung hasil kesehatanmu?</h2>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary data-i18n="faq.q1">Bagaimana cara kerja BMI WHO Global vs Asia-Pasifik?</summary>
+            <p data-i18n="faq.a1"></p>
+          </details>
+          <details class="faq-item">
+            <summary data-i18n="faq.q2">Bagaimana Health Score dan kebutuhan air personal dihitung?</summary>
+            <p data-i18n="faq.a2"></p>
+          </details>
+          <details class="faq-item">
+            <summary data-i18n="faq.q3">Bagaimana BMR, TDEE, dan Lemak Tubuh dihitung?</summary>
+            <p data-i18n="faq.a3"></p>
+          </details>
+          <details class="faq-item">
+            <summary data-i18n="faq.q4">Apakah data kesehatan saya disimpan di server atau database?</summary>
+            <p data-i18n="faq.a4"></p>
+          </details>
+        </div>
       </div>
     </section>
   </main>
 
   <footer class="footer">
     <div class="container footer__inner">
-      <p>HealTrack © 2026</p>
-      <a href="#home">Kembali ke atas</a>
+      <p data-i18n="footer.copyright">HealthTrack © 2026 · Static Wellness Landing Page</p>
+      <a href="#home" data-i18n="footer.backToTop">Kembali ke atas ↑</a>
     </div>
   </footer>
 
-  <script src="js/script.js"></script>
+  <script src="js/i18n.js" defer></script>
+  <script src="js/health-engine.js" defer></script>
+  <script src="js/charts.js" defer></script>
+  <script src="js/script.js" defer></script>
 </body>
 </html>
