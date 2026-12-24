@@ -415,7 +415,7 @@
     list.innerHTML = picked
       .map(
         (art) => `
-      <a class="ext-article-card" href="${art.url}" target="_blank" rel="noopener noreferrer">
+      <a class="ext-article-card tilt-3d" data-tilt-max="4" href="${art.url}" target="_blank" rel="noopener noreferrer">
         <div>
           <div class="ext-article-card__meta">
             <span class="topic-badge">${topicMap[art.topic] || art.topic}</span>
@@ -430,6 +430,7 @@
       .join("");
 
     wrap.classList.remove("is-hidden");
+    if (global.HealthTrackMotion) global.HealthTrackMotion.refreshTilt();
   }
 
   function renderResult(input, res, animateCharts = true) {
@@ -438,6 +439,10 @@
     appState.lastResult = res;
 
     document.documentElement.style.setProperty("--status-accent", res.accent);
+    if (global.HealthTrack3D) {
+      global.HealthTrack3D.setAccent(res.accent);
+      if (animateCharts) global.HealthTrack3D.pulse();
+    }
 
     // SVG Gauge
     const offset = GAUGE_CIRCUMFERENCE * (1 - res.totalScore / 100);
@@ -766,7 +771,7 @@
     grid.innerHTML = filtered
       .map(
         (art) => `
-        <a class="library-card" href="${art.url}" target="_blank" rel="noopener noreferrer">
+        <a class="library-card tilt-3d" data-tilt-max="5.5" href="${art.url}" target="_blank" rel="noopener noreferrer">
           <div>
             <div class="ext-article-card__meta">
               <span class="topic-badge">${topicMap[art.topic] || art.topic}</span>
@@ -779,6 +784,8 @@
         </a>`
       )
       .join("");
+
+    if (global.HealthTrackMotion) global.HealthTrackMotion.refreshTilt();
   }
 
   function copySummary() {
@@ -806,13 +813,13 @@
   }
 
   function initTheme() {
-    const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-    setTheme(prefersDark ? "dark" : "light");
+    setTheme("light");
   }
 
   function setTheme(theme) {
     document.documentElement.setAttribute("data-theme", theme);
     $("themeIcon").textContent = theme === "dark" ? "☀️" : "🌙";
+    if (global.HealthTrack3D) global.HealthTrack3D.setTheme(theme);
     if (appState.hasResult) {
       recalculateAndRender(false);
     } else {
