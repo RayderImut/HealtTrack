@@ -355,8 +355,21 @@
                 <h2 data-i18n="result.title">Ringkasan Kondisi Tubuhmu</h2>
               </div>
               <div class="result-actions no-print">
-                <button type="button" class="btn btn--xs btn--ghost" id="copyResultBtn" disabled data-i18n="result.copyBtn">Salin Ringkasan</button>
-                <button type="button" class="btn btn--xs btn--ghost" id="printResultBtn" disabled data-i18n="result.printBtn">Cetak / Simpan PDF</button>
+                <div class="export-dropdown">
+                  <button type="button" class="btn btn--xs btn--ghost" id="downloadImgBtn" disabled aria-haspopup="true" aria-expanded="false" data-i18n="result.downloadImgBtn">Unduh Gambar ▾</button>
+                  <div class="export-menu is-hidden" id="downloadImgMenu" role="menu">
+                    <button type="button" class="export-menu__item" id="dlPngBtn" role="menuitem" data-i18n="result.downloadPng">Simpan PNG (Tajam)</button>
+                    <button type="button" class="export-menu__item" id="dlJpgBtn" role="menuitem" data-i18n="result.downloadJpg">Simpan JPG (Ringan)</button>
+                  </div>
+                </div>
+
+                <div class="export-dropdown">
+                  <button type="button" class="btn btn--xs btn--soft" id="downloadDocBtn" disabled aria-haspopup="true" aria-expanded="false" data-i18n="result.downloadDocBtn">Unduh Dokumen ▾</button>
+                  <div class="export-menu is-hidden" id="downloadDocMenu" role="menu">
+                    <button type="button" class="export-menu__item" id="dlPdfBtn" role="menuitem" data-i18n="result.downloadPdf">Simpan PDF (.pdf)</button>
+                    <button type="button" class="export-menu__item" id="dlWordBtn" role="menuitem" data-i18n="result.downloadWord">Simpan Word (.doc)</button>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -769,6 +782,7 @@
   <script src="js/i18n.js" defer></script>
   <script src="js/health-engine.js" defer></script>
   <script src="js/charts.js" defer></script>
+  <script src="js/report-export.js" defer></script>
   <script src="js/script.js" defer></script>
 </body>
 </html>

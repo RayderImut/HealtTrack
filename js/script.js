@@ -284,8 +284,9 @@
     $("breakdownContainer").classList.add("is-hidden");
     $("priorityHeading").classList.add("is-hidden");
     $("recommendedArticlesWrap").classList.add("is-hidden");
-    $("copyResultBtn").disabled = true;
-    $("printResultBtn").disabled = true;
+    $("downloadImgBtn").disabled = true;
+    $("downloadDocBtn").disabled = true;
+    closeExportMenus();
 
     const pts = t("result.waitingPoints");
     $("statusPoints").innerHTML = pts.map((p) => `<li>${p}</li>`).join("");
@@ -511,8 +512,8 @@
     // Recommended external articles
     renderRecommendedArticles(res);
 
-    $("copyResultBtn").disabled = false;
-    $("printResultBtn").disabled = false;
+    $("downloadImgBtn").disabled = false;
+    $("downloadDocBtn").disabled = false;
 
     // Nutrition & Body Comp
     const nut = res.nutrition;
@@ -788,28 +789,72 @@
     if (global.HealthTrackMotion) global.HealthTrackMotion.refreshTilt();
   }
 
-  function copySummary() {
-    if (!appState.hasResult || !appState.lastResult || !appState.lastInput) return;
+  function closeExportMenus() {
+    const imgMenu = $("downloadImgMenu");
+    const docMenu = $("downloadDocMenu");
+    if (imgMenu) imgMenu.classList.add("is-hidden");
+    if (docMenu) docMenu.classList.add("is-hidden");
+    const imgBtn = $("downloadImgBtn");
+    const docBtn = $("downloadDocBtn");
+    if (imgBtn) imgBtn.setAttribute("aria-expanded", "false");
+    if (docBtn) docBtn.setAttribute("aria-expanded", "false");
+  }
+
+  function buildExportPayload() {
+    if (!appState.hasResult || !appState.lastResult || !appState.lastInput) return null;
     const r = appState.lastResult;
     const i = appState.lastInput;
-    const lines = [
-      `HealthTrack Summary (${appState.lang.toUpperCase()})`,
-      `Health Score: ${r.totalScore}% (${t(`categories.${r.levelKey}`)})`,
-      `BMI: ${r.bmi.toFixed(1)} (${t(`categories.${r.bmiKey}`)} - ${i.bmiStandard.toUpperCase()})`,
-      `Ideal Weight: ${formatWeight(r.idealWeight.minKg)} - ${formatWeight(r.idealWeight.maxKg)}`,
-      `Water: ${formatWater(i.waterMl)} / ${formatWater(r.waterTargetMl)}`,
-      `Sleep: ${formatHours(i.sleepHours)} | Steps: ${formatNumberLocale(i.steps)}`,
-      `BMR: ${r.nutrition.bmr} kcal | TDEE: ${r.nutrition.tdee} kcal | Goal: ${r.nutrition.targetCalories} kcal`,
-      `Macros: P ${r.nutrition.proteinG}g / C ${r.nutrition.carbsG}g / F ${r.nutrition.fatG}g`
-    ].join("\n");
+    const nut = r.nutrition;
+    const totalMacroKcal = nut.proteinG * 4 + nut.carbsG * 4 + nut.fatG * 9;
+    const pPct = Math.round(((nut.proteinG * 4) / totalMacroKcal) * 100);
+    const cPct = Math.round(((nut.carbsG * 4) / totalMacroKcal) * 100);
 
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(lines).then(() => {
-        const btn = $("copyResultBtn");
-        btn.textContent = t("result.copiedBtn");
-        setTimeout(() => (btn.textContent = t("result.copyBtn")), 1800);
-      });
-    }
+    const compareRows = Array.from($("compareTableBody").querySelectorAll("tr")).map((tr) =>
+      Array.from(tr.querySelectorAll("td")).map((td) => td.textContent.trim())
+    );
+
+    const now = new Date();
+    const dateLabel = now.toLocaleDateString(appState.lang === "id" ? "id-ID" : "en-US", {
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    });
+
+    return {
+      lang: appState.lang,
+      dateLabel,
+      modeLabel: `${appState.mode === "deep" ? t("tracker.modeDeep") : t("tracker.modeQuick")} · BMI ${i.bmiStandard === "asia" ? "Asia-Pasifik" : "WHO"}`,
+      totalScore: r.totalScore,
+      levelLabel: t(`categories.${r.levelKey}`),
+      accent: r.accent,
+      bmiText: $("bmiValue").textContent,
+      bmiSub: $("bmiCategory").textContent,
+      idealWeightText: $("idealWeightValue").textContent,
+      idealWeightSub: $("idealWeightNote").textContent,
+      waterTargetText: $("waterTargetValue").textContent,
+      waterTargetSub: $("waterTargetNote").textContent,
+      dailyQuickText: `${formatHours(i.sleepHours)} · ${formatNumberLocale(i.steps)}`,
+      moodText: `Mood: ${i.mood}`,
+      statusTitle: $("statusTitle").textContent,
+      statusSummary: $("statusSummary").textContent,
+      breakdown: r.breakdown.map((b) => ({
+        label: t(`categories.${b.labelKey}`),
+        score: b.score
+      })),
+      actions: buildPriorityActions(i, r),
+      bmrText: $("bmrValue").textContent,
+      tdeeText: $("tdeeValue").textContent,
+      targetCalText: $("targetCalValue").textContent,
+      proteinText: $("macroProtein").textContent,
+      carbsText: $("macroCarbs").textContent,
+      fatText: $("macroFat").textContent,
+      macroPct: { p: pPct, c: cPct, f: Math.max(0, 100 - pPct - cPct) },
+      whtrText: $("whtrValue").textContent,
+      bodyFatText: $("bodyFatValue").textContent,
+      hrZoneText: $("hrZoneValue").textContent,
+      compareRows,
+      disclaimer: t("result.disclaimer")
+    };
   }
 
   function initTheme() {
@@ -919,9 +964,52 @@
       renderEmptyState();
     });
 
-    // Copy & Print
-    $("copyResultBtn").addEventListener("click", copySummary);
-    $("printResultBtn").addEventListener("click", () => window.print());
+    // Export dropdowns (Image PNG/JPG & Document PDF/Word — direct download, no print dialog)
+    $("downloadImgBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      const willOpen = $("downloadImgMenu").classList.contains("is-hidden");
+      closeExportMenus();
+      if (willOpen) {
+        $("downloadImgMenu").classList.remove("is-hidden");
+        $("downloadImgBtn").setAttribute("aria-expanded", "true");
+      }
+    });
+
+    $("downloadDocBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      const willOpen = $("downloadDocMenu").classList.contains("is-hidden");
+      closeExportMenus();
+      if (willOpen) {
+        $("downloadDocMenu").classList.remove("is-hidden");
+        $("downloadDocBtn").setAttribute("aria-expanded", "true");
+      }
+    });
+
+    $("dlPngBtn").addEventListener("click", () => {
+      closeExportMenus();
+      const payload = buildExportPayload();
+      if (payload && global.HealthTrackExport) global.HealthTrackExport.downloadImage(payload, "png");
+    });
+
+    $("dlJpgBtn").addEventListener("click", () => {
+      closeExportMenus();
+      const payload = buildExportPayload();
+      if (payload && global.HealthTrackExport) global.HealthTrackExport.downloadImage(payload, "jpg");
+    });
+
+    $("dlPdfBtn").addEventListener("click", () => {
+      closeExportMenus();
+      const payload = buildExportPayload();
+      if (payload && global.HealthTrackExport) global.HealthTrackExport.downloadPDF(payload);
+    });
+
+    $("dlWordBtn").addEventListener("click", () => {
+      closeExportMenus();
+      const payload = buildExportPayload();
+      if (payload && global.HealthTrackExport) global.HealthTrackExport.downloadWord(payload);
+    });
+
+    document.addEventListener("click", closeExportMenus);
 
     // What-If sliders
     ["simWater", "simSleep", "simSteps"].forEach((id) => {

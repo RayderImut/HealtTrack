@@ -383,9 +383,12 @@
       result: {
         eyebrow: "Hasil Analisis Kesehatan",
         title: "Ringkasan Kondisi Tubuhmu",
-        copyBtn: "Salin Ringkasan",
-        copiedBtn: "Tersalin!",
-        printBtn: "Cetak / Simpan PDF",
+        downloadImgBtn: "Unduh Gambar ▾",
+        downloadPng: "Simpan PNG (Tajam)",
+        downloadJpg: "Simpan JPG (Ringan)",
+        downloadDocBtn: "Unduh Dokumen ▾",
+        downloadPdf: "Simpan PDF (.pdf)",
+        downloadWord: "Simpan Word (.doc)",
         waitingTitle: "Menunggu data kesehatanmu",
         waitingSubtitle: "Isi form di sebelah kiri lalu tekan \"Analisa Kesehatan\" atau klik \"Data Contoh\" untuk melihat simulasi hasil lengkap.",
         waitingPoints: [
@@ -674,9 +677,12 @@
       result: {
         eyebrow: "Health Analysis Result",
         title: "Your Wellness Summary",
-        copyBtn: "Copy Summary",
-        copiedBtn: "Copied!",
-        printBtn: "Print / Save PDF",
+        downloadImgBtn: "Download Image ▾",
+        downloadPng: "Save PNG (Crisp)",
+        downloadJpg: "Save JPG (Light)",
+        downloadDocBtn: "Download Doc ▾",
+        downloadPdf: "Save PDF (.pdf)",
+        downloadWord: "Save Word (.doc)",
         waitingTitle: "Waiting for your health inputs",
         waitingSubtitle: "Fill out the form on the left and click \"Analyze Health\" or \"Demo Data\" to preview a complete wellness breakdown.",
         waitingPoints: [
