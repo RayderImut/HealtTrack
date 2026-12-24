@@ -77,6 +77,8 @@ body {
   height: 100vh;
   z-index: 0;
   pointer-events: none;
+  transform: translateZ(0);
+  will-change: transform;
 }
 
 /* TOP 3D SCROLL PROGRESS BAR */
@@ -129,16 +131,19 @@ img, canvas {
 /* 3D SCROLL REVEAL + PARALLAX + MAGNETIC TILT */
 .reveal-3d {
   opacity: 0;
-  transform: perspective(1200px) translate3d(0, 46px, -45px) rotateX(7deg) scale(0.97);
+  transform: perspective(1200px) translate3d(0, 38px, -36px) rotateX(6deg) scale(0.98);
   transition:
-    opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
-    transform 0.78s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
-  will-change: transform, opacity;
+    opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
 }
 
 .reveal-3d.is-visible {
   opacity: 1;
   transform: perspective(1200px) translate3d(0, var(--px-y, 0px), 0) rotateX(calc(var(--px-rx, 0deg) + var(--tilt-rx, 0deg))) rotateY(var(--tilt-ry, 0deg)) scale(1);
+}
+
+.reveal-3d.is-settled {
+  transition: transform 0.14s ease-out, box-shadow 0.25s ease, border-color 0.25s ease;
 }
 
 .tilt-3d {
@@ -334,7 +339,7 @@ img, canvas {
   border: 1px solid var(--line);
   background: var(--surface);
   box-shadow: var(--shadow-3d);
-  backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(10px);
 }
 
 .eyebrow {
@@ -564,7 +569,6 @@ h2 {
 
 .section--soft {
   background: var(--surface-soft);
-  backdrop-filter: blur(8px);
 }
 
 .section__head {

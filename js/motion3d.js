@@ -93,6 +93,7 @@
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
             entry.target.classList.add("is-visible");
+            setTimeout(() => entry.target.classList.add("is-settled"), 750);
           }
         });
       },
@@ -107,6 +108,7 @@
         const r = el.getBoundingClientRect();
         if (r.top < window.innerHeight * 0.95) {
           el.classList.add("is-visible");
+          setTimeout(() => el.classList.add("is-settled"), 750);
         }
       });
     });
