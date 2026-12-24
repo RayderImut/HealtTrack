@@ -3,35 +3,60 @@
 
   let barAnimFrame = null;
   let radarAnimFrame = null;
+  let lastBarCanvas = null;
   let lastBarItems = [];
+  let lastRadarCanvas = null;
+  let lastRadarAxes = [];
   let barRects = [];
   let hoveredBarIndex = -1;
+  let resizeTimer = null;
+
+  const BAR_GRADIENTS = {
+    "#4a90e2": ["#38bdf8", "#2563eb"],
+    "#2bb694": ["#34d399", "#0d9488"],
+    "#7b8cff": ["#a78bfa", "#4f46e5"]
+  };
 
   function getThemeColors() {
     const isDark = document.documentElement.getAttribute("data-theme") === "dark";
     return {
       isDark,
-      bg: isDark ? "#121d20" : "#ffffff",
-      text: isDark ? "#eaf4f2" : "#16312f",
-      muted: isDark ? "#9ab3b0" : "#5e706d",
-      grid: isDark ? "rgba(234, 244, 242, 0.08)" : "rgba(22, 49, 47, 0.07)",
-      axis: isDark ? "rgba(234, 244, 242, 0.16)" : "rgba(22, 49, 47, 0.14)",
-      radarFill: isDark ? "rgba(63, 191, 159, 0.28)" : "rgba(63, 191, 159, 0.22)",
-      radarStroke: "#3fbf9f",
-      tooltipBg: isDark ? "#1d2f33" : "#16312f",
+      text: isDark ? "#eef7f6" : "#0f2625",
+      muted: isDark ? "#94b2af" : "#516b69",
+      grid: isDark ? "rgba(238, 247, 246, 0.09)" : "rgba(15, 38, 37, 0.08)",
+      targetLine: isDark ? "rgba(52, 211, 153, 0.45)" : "rgba(24, 184, 146, 0.48)",
+      trackBg: isDark ? "rgba(255, 255, 255, 0.05)" : "rgba(15, 38, 37, 0.045)",
+      trackBorder: isDark ? "rgba(255, 255, 255, 0.08)" : "rgba(15, 38, 37, 0.07)",
+      badgeBg: isDark ? "rgba(19, 34, 43, 0.92)" : "rgba(255, 255, 255, 0.95)",
+      badgeBorder: isDark ? "rgba(255, 255, 255, 0.16)" : "rgba(15, 38, 37, 0.1)",
+      radarFillTop: isDark ? "rgba(52, 211, 153, 0.36)" : "rgba(24, 184, 146, 0.28)",
+      radarFillBot: isDark ? "rgba(59, 130, 246, 0.22)" : "rgba(59, 130, 246, 0.16)",
+      radarStroke: "#18b892",
+      vertexBg: isDark ? "#0f1b22" : "#ffffff",
+      tooltipBg: isDark ? "rgba(11, 21, 28, 0.96)" : "rgba(15, 38, 37, 0.94)",
+      tooltipBorder: isDark ? "rgba(52, 211, 153, 0.35)" : "rgba(255, 255, 255, 0.18)",
       tooltipText: "#ffffff"
     };
   }
 
-  function setupHiDPI(canvas, logicalWidth, logicalHeight) {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(logicalWidth * dpr);
-    canvas.height = Math.round(logicalHeight * dpr);
-    canvas.style.width = "100%";
-    canvas.style.height = "auto";
+  // Pixel-perfect 1:1 HiDPI canvas sizing based on actual CSS layout width (no stretching/blur)
+  function setupCrispCanvas(canvas, aspectHeight) {
+    const parent = canvas.parentElement;
+    const measuredW = Math.round(canvas.getBoundingClientRect().width || (parent ? parent.clientWidth - 48 : 640));
+    const W = Math.max(280, measuredW);
+    const H = aspectHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    canvas.style.width = `${W}px`;
+    canvas.style.height = `${H}px`;
+
     const ctx = canvas.getContext("2d");
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    return ctx;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    return { ctx, W, H };
   }
 
   function drawRoundedRect(ctx, x, y, w, h, r) {
@@ -47,128 +72,179 @@
   }
 
   function renderBarFrame(canvas, items, progress) {
-    const W = 680;
-    const H = 320;
-    const ctx = setupHiDPI(canvas, W, H);
+    const { ctx, W, H } = setupCrispCanvas(canvas, 330);
     const theme = getThemeColors();
+    const isCompact = W < 420;
 
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = theme.bg;
-    ctx.fillRect(0, 0, W, H);
 
-    const pad = { top: 40, right: 24, bottom: 64, left: 56 };
+    const pad = { top: 44, right: isCompact ? 14 : 24, bottom: 72, left: isCompact ? 46 : 54 };
     const chartW = W - pad.left - pad.right;
     const chartH = H - pad.top - pad.bottom;
     const baseY = H - pad.bottom;
 
-    // Grid lines (25%, 50%, 75%, 100%)
-    ctx.font = "600 12px Inter, system-ui, sans-serif";
+    // Horizontal dashed gridlines (0%, 25%, 50%, 75%, 100%)
+    ctx.font = '600 11.5px "Plus Jakarta Sans", system-ui, sans-serif';
     ctx.textAlign = "right";
-    [0.25, 0.5, 0.75, 1].forEach((ratio) => {
-      const y = baseY - chartH * ratio;
-      ctx.strokeStyle = theme.grid;
-      ctx.lineWidth = 1;
+    [0, 0.25, 0.5, 0.75, 1].forEach((ratio) => {
+      const y = Math.round(baseY - chartH * ratio) + 0.5;
+      ctx.save();
       ctx.beginPath();
+      if (ratio === 1) {
+        ctx.setLineDash([5, 5]);
+        ctx.strokeStyle = theme.targetLine;
+        ctx.lineWidth = 1.4;
+      } else if (ratio === 0) {
+        ctx.strokeStyle = theme.grid;
+        ctx.lineWidth = 1.2;
+      } else {
+        ctx.setLineDash([3, 5]);
+        ctx.strokeStyle = theme.grid;
+        ctx.lineWidth = 1;
+      }
       ctx.moveTo(pad.left, y);
       ctx.lineTo(W - pad.right, y);
       ctx.stroke();
+      ctx.restore();
 
-      ctx.fillStyle = theme.muted;
+      ctx.fillStyle = ratio === 1 ? theme.radarStroke : theme.muted;
       ctx.fillText(`${Math.round(ratio * 100)}%`, pad.left - 10, y + 4);
     });
 
-    // Axes
-    ctx.strokeStyle = theme.axis;
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.moveTo(pad.left, pad.top);
-    ctx.lineTo(pad.left, baseY);
-    ctx.lineTo(W - pad.right, baseY);
-    ctx.stroke();
-
     const count = items.length || 1;
     const slotW = chartW / count;
-    const barW = Math.min(96, slotW * 0.54);
+    const barW = Math.min(isCompact ? 62 : 94, Math.max(44, slotW * 0.48));
+    const barRadius = Math.min(18, barW / 2.6);
 
     barRects = [];
 
     items.forEach((item, idx) => {
       const rawPct = item.target > 0 ? (item.value / item.target) * 100 : 0;
       const clampedRatio = Math.min(rawPct / 100, 1) * progress;
-      const barH = Math.max(clampedRatio > 0 ? 6 : 0, chartH * clampedRatio);
-      const x = pad.left + idx * slotW + (slotW - barW) / 2;
+      const barH = clampedRatio > 0 ? Math.max(12, chartH * clampedRatio) : 0;
+      const x = Math.round(pad.left + idx * slotW + (slotW - barW) / 2);
       const y = baseY - barH;
       const isHovered = idx === hoveredBarIndex;
+      const pair = BAR_GRADIENTS[item.color] || [item.color, item.color];
 
       barRects.push({ x, y: pad.top, w: barW, h: chartH, item, rawPct, barTop: y });
 
-      // Soft track background
-      ctx.fillStyle = theme.grid;
-      drawRoundedRect(ctx, x, pad.top, barW, chartH, 14);
+      // Glass pill track behind each bar
+      ctx.save();
+      ctx.fillStyle = theme.trackBg;
+      ctx.strokeStyle = theme.trackBorder;
+      ctx.lineWidth = 1;
+      drawRoundedRect(ctx, x, pad.top, barW, chartH, barRadius);
       ctx.fill();
+      ctx.stroke();
+      ctx.restore();
 
-      // Bar fill
+      // Volumetric 3D gradient bar with soft colored glow
       if (barH > 0) {
-        ctx.fillStyle = item.color;
-        ctx.globalAlpha = isHovered ? 1 : 0.9;
-        drawRoundedRect(ctx, x, y, barW, barH, 14);
+        ctx.save();
+        const grad = ctx.createLinearGradient(x, y, x, baseY);
+        grad.addColorStop(0, pair[0]);
+        grad.addColorStop(1, pair[1]);
+
+        ctx.shadowColor = isHovered ? pair[0] : `${pair[1]}55`;
+        ctx.shadowBlur = isHovered ? 22 : 14;
+        ctx.shadowOffsetY = 6;
+        ctx.fillStyle = grad;
+        drawRoundedRect(ctx, x, y, barW, barH, barRadius);
         ctx.fill();
-        ctx.globalAlpha = 1;
+        ctx.restore();
+
+        // Top glass specular sheen inside bar
+        ctx.save();
+        drawRoundedRect(ctx, x, y, barW, barH, barRadius);
+        ctx.clip();
+        const sheen = ctx.createLinearGradient(x, y, x + barW, y + Math.min(barH, 56));
+        sheen.addColorStop(0, "rgba(255, 255, 255, 0.42)");
+        sheen.addColorStop(0.45, "rgba(255, 255, 255, 0.08)");
+        sheen.addColorStop(1, "rgba(255, 255, 255, 0)");
+        ctx.fillStyle = sheen;
+        ctx.fillRect(x, y, barW, Math.min(barH, 56));
+
+        // Crisp 1px specular rim
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
+        ctx.lineWidth = 1.2;
+        drawRoundedRect(ctx, x + 0.6, y + 0.6, barW - 1.2, barH - 1.2, barRadius - 0.5);
+        ctx.stroke();
+        ctx.restore();
       }
 
-      // Value text above bar
+      // Crisp percentage pill badge above the bar
+      const pctText = `${Math.round(rawPct)}%`;
+      ctx.font = '700 12px "Space Grotesk", system-ui, sans-serif';
+      const pillW = Math.max(46, ctx.measureText(pctText).width + 18);
+      const pillH = 24;
+      const pillX = Math.round(x + barW / 2 - pillW / 2);
+      const pillY = Math.round(Math.max(8, (barH > 0 ? y : baseY) - pillH - 8));
+
+      ctx.save();
+      ctx.fillStyle = rawPct >= 100 ? pair[0] : theme.badgeBg;
+      ctx.strokeStyle = rawPct >= 100 ? "transparent" : theme.badgeBorder;
+      ctx.lineWidth = 1;
+      ctx.shadowColor = "rgba(0, 0, 0, 0.08)";
+      ctx.shadowBlur = 8;
+      ctx.shadowOffsetY = 2;
+      drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 12);
+      ctx.fill();
+      if (rawPct < 100) ctx.stroke();
+      ctx.restore();
+
       ctx.textAlign = "center";
-      ctx.fillStyle = theme.text;
-      ctx.font = "700 13px Inter, system-ui, sans-serif";
-      const valText = item.displayValue;
-      ctx.fillText(valText, x + barW / 2, Math.max(pad.top - 12, y - 10));
+      ctx.fillStyle = rawPct >= 100 ? "#ffffff" : theme.text;
+      ctx.fillText(pctText, x + barW / 2, pillY + 16);
 
-      // >100% badge
-      if (rawPct > 100 && progress > 0.85) {
-        const badgeText = `${Math.round(rawPct)}%`;
-        const bw = 48;
-        const bh = 20;
-        const bx = x + barW / 2 - bw / 2;
-        const by = y + 8;
-        ctx.fillStyle = "rgba(0,0,0,0.28)";
-        drawRoundedRect(ctx, bx, by, bw, bh, 10);
-        ctx.fill();
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "700 11px Inter, system-ui, sans-serif";
-        ctx.fillText(badgeText, x + barW / 2, by + 14);
-      }
-
-      // X-axis label
+      // X-axis label, current value & target
       ctx.fillStyle = theme.text;
-      ctx.font = "700 13px Inter, system-ui, sans-serif";
+      ctx.font = '700 13px "Space Grotesk", system-ui, sans-serif';
       ctx.fillText(item.label, x + barW / 2, baseY + 24);
 
+      ctx.fillStyle = pair[1];
+      ctx.font = '700 12px "Plus Jakarta Sans", system-ui, sans-serif';
+      ctx.fillText(item.displayValue, x + barW / 2, baseY + 42);
+
       ctx.fillStyle = theme.muted;
-      ctx.font = "500 11.5px Inter, system-ui, sans-serif";
-      ctx.fillText(item.targetLabel, x + barW / 2, baseY + 44);
+      ctx.font = '500 11px "Plus Jakarta Sans", system-ui, sans-serif';
+      ctx.fillText(item.targetLabel, x + barW / 2, baseY + 58);
     });
 
-    // Hover tooltip
+    // Crisp floating hover tooltip
     if (hoveredBarIndex >= 0 && barRects[hoveredBarIndex]) {
       const r = barRects[hoveredBarIndex];
-      const line1 = `${r.item.label}: ${r.item.displayValue}`;
-      const line2 = `${r.item.targetLabel} (${Math.round(r.rawPct)}%)`;
-      ctx.font = "600 12px Inter, system-ui, sans-serif";
-      const tw = Math.max(ctx.measureText(line1).width, ctx.measureText(line2).width) + 24;
-      const th = 46;
-      let tx = r.x + r.w / 2 - tw / 2;
-      tx = Math.max(10, Math.min(W - tw - 10, tx));
-      const ty = Math.max(8, r.barTop - th - 14);
+      const line1 = `${r.item.label} · ${Math.round(r.rawPct)}%`;
+      const line2 = `${r.item.displayValue} / ${r.item.targetLabel.replace(/^Target\s+/i, "")}`;
+      ctx.font = '700 12px "Plus Jakarta Sans", system-ui, sans-serif';
+      const w1 = ctx.measureText(line1).width;
+      ctx.font = '500 11.5px "Plus Jakarta Sans", system-ui, sans-serif';
+      const w2 = ctx.measureText(line2).width;
+      const tw = Math.max(w1, w2) + 28;
+      const th = 50;
+      let tx = Math.round(r.x + r.w / 2 - tw / 2);
+      tx = Math.max(8, Math.min(W - tw - 8, tx));
+      const ty = Math.round(Math.max(8, Math.min(r.barTop - th - 36, baseY - th - 12)));
 
+      ctx.save();
       ctx.fillStyle = theme.tooltipBg;
-      drawRoundedRect(ctx, tx, ty, tw, th, 10);
+      ctx.strokeStyle = theme.tooltipBorder;
+      ctx.lineWidth = 1;
+      ctx.shadowColor = "rgba(0, 0, 0, 0.25)";
+      ctx.shadowBlur = 16;
+      ctx.shadowOffsetY = 6;
+      drawRoundedRect(ctx, tx, ty, tw, th, 12);
       ctx.fill();
+      ctx.stroke();
+      ctx.restore();
 
-      ctx.fillStyle = theme.tooltipText;
       ctx.textAlign = "center";
-      ctx.fillText(line1, tx + tw / 2, ty + 18);
-      ctx.font = "500 11px Inter, system-ui, sans-serif";
-      ctx.fillText(line2, tx + tw / 2, ty + 35);
+      ctx.fillStyle = theme.tooltipText;
+      ctx.font = '700 12px "Space Grotesk", system-ui, sans-serif';
+      ctx.fillText(line1, tx + tw / 2, ty + 20);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.8)";
+      ctx.font = '500 11px "Plus Jakarta Sans", system-ui, sans-serif';
+      ctx.fillText(line2, tx + tw / 2, ty + 37);
     }
 
     ctx.textAlign = "start";
@@ -176,6 +252,7 @@
 
   function drawBarChart(canvas, items, animate = true) {
     if (!canvas) return;
+    lastBarCanvas = canvas;
     lastBarItems = items;
     if (barAnimFrame) cancelAnimationFrame(barAnimFrame);
 
@@ -185,7 +262,7 @@
       return;
     }
 
-    const duration = 420;
+    const duration = 520;
     const start = performance.now();
     function tick(now) {
       const t = Math.min(1, (now - start) / duration);
@@ -204,8 +281,7 @@
 
     canvas.addEventListener("mousemove", (e) => {
       const rect = canvas.getBoundingClientRect();
-      const scaleX = 680 / rect.width;
-      const mx = (e.clientX - rect.left) * scaleX;
+      const mx = e.clientX - rect.left;
       let found = -1;
       for (let i = 0; i < barRects.length; i++) {
         const b = barRects[i];
@@ -231,18 +307,14 @@
   }
 
   function renderRadarFrame(canvas, axes, progress) {
-    const W = 420;
-    const H = 320;
-    const ctx = setupHiDPI(canvas, W, H);
+    const { ctx, W, H } = setupCrispCanvas(canvas, 330);
     const theme = getThemeColors();
 
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = theme.bg;
-    ctx.fillRect(0, 0, W, H);
 
     const cx = W / 2;
     const cy = H / 2 + 4;
-    const maxR = 104;
+    const maxR = Math.min(W, H) * 0.34;
     const n = axes.length;
     if (n < 3) return;
 
@@ -261,12 +333,12 @@
       }
       ctx.closePath();
       ctx.strokeStyle = theme.grid;
-      ctx.lineWidth = 1;
+      ctx.lineWidth = level === 1 ? 1.3 : 1;
       ctx.stroke();
     });
 
-    // Spokes & labels
-    ctx.font = "600 12px Inter, system-ui, sans-serif";
+    // Spokes & crisp labels
+    ctx.font = '600 12px "Space Grotesk", system-ui, sans-serif';
     for (let i = 0; i < n; i++) {
       const a = startAngle + i * angleStep;
       const x = cx + Math.cos(a) * maxR;
@@ -278,14 +350,14 @@
       ctx.lineTo(x, y);
       ctx.stroke();
 
-      const lx = cx + Math.cos(a) * (maxR + 24);
+      const lx = cx + Math.cos(a) * (maxR + 22);
       const ly = cy + Math.sin(a) * (maxR + 20);
       ctx.fillStyle = theme.text;
       ctx.textAlign = Math.abs(Math.cos(a)) < 0.2 ? "center" : Math.cos(a) > 0 ? "left" : "right";
       ctx.fillText(axes[i].label, lx, ly + 4);
     }
 
-    // Data polygon
+    // Gradient data polygon
     ctx.beginPath();
     const pts = [];
     for (let i = 0; i < n; i++) {
@@ -298,20 +370,28 @@
       else ctx.lineTo(x, y);
     }
     ctx.closePath();
-    ctx.fillStyle = theme.radarFill;
+    const fillGrad = ctx.createLinearGradient(cx, cy - maxR, cx, cy + maxR);
+    fillGrad.addColorStop(0, theme.radarFillTop);
+    fillGrad.addColorStop(1, theme.radarFillBot);
+    ctx.fillStyle = fillGrad;
     ctx.fill();
+
+    ctx.save();
+    ctx.shadowColor = "rgba(24, 184, 146, 0.45)";
+    ctx.shadowBlur = 10;
     ctx.strokeStyle = theme.radarStroke;
     ctx.lineWidth = 2.4;
     ctx.stroke();
+    ctx.restore();
 
-    // Vertices
+    // Glowing vertices
     pts.forEach((p) => {
       ctx.beginPath();
-      ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
       ctx.fillStyle = theme.radarStroke;
       ctx.fill();
-      ctx.strokeStyle = theme.bg;
-      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = theme.vertexBg;
+      ctx.lineWidth = 2;
       ctx.stroke();
     });
 
@@ -320,6 +400,8 @@
 
   function drawRadarChart(canvas, axes, animate = true) {
     if (!canvas) return;
+    lastRadarCanvas = canvas;
+    lastRadarAxes = axes;
     if (radarAnimFrame) cancelAnimationFrame(radarAnimFrame);
 
     const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -328,7 +410,7 @@
       return;
     }
 
-    const duration = 420;
+    const duration = 500;
     const start = performance.now();
     function tick(now) {
       const t = Math.min(1, (now - start) / duration);
@@ -340,6 +422,19 @@
     }
     radarAnimFrame = requestAnimationFrame(tick);
   }
+
+  // Re-render crisply on window resize so canvas never stretches
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (lastBarCanvas && lastBarItems.length) {
+        renderBarFrame(lastBarCanvas, lastBarItems, 1);
+      }
+      if (lastRadarCanvas && lastRadarAxes.length) {
+        renderRadarFrame(lastRadarCanvas, lastRadarAxes, 1);
+      }
+    }, 120);
+  });
 
   global.HealthTrackCharts = {
     drawBarChart,
