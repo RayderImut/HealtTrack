@@ -1590,6 +1590,23 @@ h2 {
   gap: 16px;
 }
 
+.library-toggle-wrap {
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.library-count {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
 .library-card {
   border-radius: var(--radius-lg);
   padding: 20px;

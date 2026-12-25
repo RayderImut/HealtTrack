@@ -492,7 +492,10 @@
         filterHydration: "Hidrasi",
         filterSleep: "Tidur",
         filterActivity: "Olahraga",
-        filterMental: "Kesehatan Mental"
+        filterMental: "Kesehatan Mental",
+        showMoreArticles: "Perluas Semua (+{more} artikel) ▾",
+        showLessArticles: "Minimize (Tampilkan Lebih Sedikit) ▴",
+        showingCount: "Menampilkan {shown} dari {total} artikel"
       },
       faq: {
         eyebrow: "FAQ & Transparansi Rumus",
@@ -789,7 +792,10 @@
         filterHydration: "Hydration",
         filterSleep: "Sleep",
         filterActivity: "Exercise",
-        filterMental: "Mental Health"
+        filterMental: "Mental Health",
+        showMoreArticles: "Show All (+{more} more) ▾",
+        showLessArticles: "Minimize (Show Fewer) ▴",
+        showingCount: "Showing {shown} of {total} articles"
       },
       faq: {
         eyebrow: "FAQ & Formula Transparency",

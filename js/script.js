@@ -13,6 +13,7 @@
     mode: "quick", // 'quick' | 'deep'
     bmiStandard: "asia", // 'asia' | 'who'
     articleFilter: "all",
+    articlesExpanded: false,
     hasResult: false,
     lastInput: null, // always stored in metric
     lastResult: null
@@ -762,6 +763,12 @@
       ? all
       : all.filter((a) => a.topic === appState.articleFilter);
 
+    const MIN_ARTICLES = 3;
+    const hasMore = filtered.length > MIN_ARTICLES;
+    const visible = hasMore && !appState.articlesExpanded
+      ? filtered.slice(0, MIN_ARTICLES)
+      : filtered;
+
     const topicMap = {
       nutrition: t("library.filterNutrition"),
       hydration: t("library.filterHydration"),
@@ -770,7 +777,7 @@
       mental: t("library.filterMental")
     };
 
-    grid.innerHTML = filtered
+    grid.innerHTML = visible
       .map(
         (art) => `
         <a class="library-card tilt-3d" data-tilt-max="5.5" href="${art.url}" target="_blank" rel="noopener noreferrer">
@@ -786,6 +793,23 @@
         </a>`
       )
       .join("");
+
+    const toggleWrap = $("libraryToggleWrap");
+    const countInfo = $("articleCountInfo");
+    const toggleBtn = $("toggleArticlesBtn");
+    if (toggleWrap && countInfo && toggleBtn) {
+      if (hasMore) {
+        toggleWrap.classList.remove("is-hidden");
+        countInfo.textContent = t("library.showingCount")
+          .replace("{shown}", visible.length)
+          .replace("{total}", filtered.length);
+        toggleBtn.textContent = appState.articlesExpanded
+          ? t("library.showLessArticles")
+          : t("library.showMoreArticles").replace("{more}", filtered.length - MIN_ARTICLES);
+      } else {
+        toggleWrap.classList.add("is-hidden");
+      }
+    }
 
     if (global.HealthTrackMotion) global.HealthTrackMotion.refreshTilt();
   }
@@ -1043,6 +1067,14 @@
         const sidebar = $("topicSidebar");
         const nextCollapsed = !sidebar.classList.contains("is-collapsed");
         setTopicSidebarCollapsed(nextCollapsed, true);
+      });
+    }
+
+    const articlesToggleBtn = $("toggleArticlesBtn");
+    if (articlesToggleBtn) {
+      articlesToggleBtn.addEventListener("click", () => {
+        appState.articlesExpanded = !appState.articlesExpanded;
+        renderArticleLibrary();
       });
     }
 
