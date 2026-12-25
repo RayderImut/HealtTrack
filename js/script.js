@@ -71,6 +71,7 @@
     renderBedtimes();
     renderStressQuiz();
     renderArticleLibrary();
+    syncTopicSidebarTooltips();
 
     if (appState.hasResult && appState.lastInput) {
       recalculateAndRender(false);
@@ -1027,7 +1028,7 @@
       s.addEventListener("change", renderStressQuiz);
     });
 
-    // Article topic filters
+    // Article topic filters + collapsible sidebar
     document.querySelectorAll(".filter-pill").forEach((pill) => {
       pill.addEventListener("click", () => {
         appState.articleFilter = pill.getAttribute("data-topic");
@@ -1036,12 +1037,69 @@
       });
     });
 
+    const sidebarToggle = $("topicSidebarToggle");
+    if (sidebarToggle) {
+      sidebarToggle.addEventListener("click", () => {
+        const sidebar = $("topicSidebar");
+        const nextCollapsed = !sidebar.classList.contains("is-collapsed");
+        setTopicSidebarCollapsed(nextCollapsed, true);
+      });
+    }
+
     Charts.bindBarHover($("healthCanvas"));
+  }
+
+  const SIDEBAR_STORAGE_KEY = "healthtrack_topic_sidebar_collapsed";
+
+  function syncTopicSidebarTooltips() {
+    const sidebar = $("topicSidebar");
+    const toggle = $("topicSidebarToggle");
+    if (toggle && sidebar) {
+      const isCollapsed = sidebar.classList.contains("is-collapsed");
+      const label = isCollapsed ? t("library.expandTopics") : t("library.collapseTopics");
+      toggle.title = label;
+      toggle.setAttribute("aria-label", label);
+    }
+    document.querySelectorAll("#topicFilterList .filter-pill").forEach((pill) => {
+      const textEl = pill.querySelector(".topic-label");
+      if (textEl) {
+        const txt = textEl.textContent.trim();
+        pill.setAttribute("data-tooltip", txt);
+        pill.setAttribute("title", txt);
+      }
+    });
+  }
+
+  function setTopicSidebarCollapsed(collapsed, persist) {
+    const sidebar = $("topicSidebar");
+    const toggle = $("topicSidebarToggle");
+    if (!sidebar || !toggle) return;
+    sidebar.classList.toggle("is-collapsed", collapsed);
+    toggle.setAttribute("aria-expanded", String(!collapsed));
+    syncTopicSidebarTooltips();
+    if (persist) {
+      try {
+        localStorage.setItem(SIDEBAR_STORAGE_KEY, collapsed ? "1" : "0");
+      } catch (_) {
+        // Ignore storage errors in restricted environments
+      }
+    }
+  }
+
+  function initTopicSidebar() {
+    let saved = false;
+    try {
+      saved = localStorage.getItem(SIDEBAR_STORAGE_KEY) === "1";
+    } catch (_) {
+      saved = false;
+    }
+    setTopicSidebarCollapsed(saved, false);
   }
 
   document.addEventListener("DOMContentLoaded", () => {
     bindEvents();
     initTheme();
     applyTranslations();
+    initTopicSidebar();
   });
 })(window);

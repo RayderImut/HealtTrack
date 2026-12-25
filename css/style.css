@@ -1391,24 +1391,110 @@ h2 {
   flex-wrap: wrap;
 }
 
-.filter-bar {
+.library-workspace {
   display: flex;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.topic-sidebar {
+  width: 248px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 96px;
+  padding: 16px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow-3d);
+  backdrop-filter: blur(10px);
+  transition:
+    width 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    padding 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 20;
+}
+
+.topic-sidebar__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.topic-sidebar__title {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--primary);
+  white-space: nowrap;
+  overflow: hidden;
+  transition: opacity 0.22s ease, width 0.28s ease;
+}
+
+.topic-sidebar__toggle {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface-strong);
+  color: var(--text);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+}
+
+.topic-sidebar__toggle:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  transform: scale(1.05);
+}
+
+.topic-sidebar__toggle svg {
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.filter-bar.topic-sidebar__list {
+  display: flex;
+  flex-direction: column;
   gap: 8px;
-  flex-wrap: wrap;
-  margin-bottom: 16px;
+  margin-bottom: 0;
+  transition: max-height 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease;
 }
 
 .filter-pill {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
   border: 1px solid var(--line);
   background: var(--surface-strong);
   color: var(--muted);
-  padding: 8px 15px;
-  border-radius: 999px;
+  padding: 10px 13px;
+  border-radius: 13px;
   font: inherit;
-  font-size: 0.84rem;
+  font-size: 0.85rem;
   font-weight: 700;
+  text-align: left;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    padding 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.2s ease;
+}
+
+.filter-pill:hover {
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--line));
+  color: var(--text);
 }
 
 .filter-pill.is-active {
@@ -1418,9 +1504,89 @@ h2 {
   box-shadow: 0 8px 18px -6px rgba(24, 184, 146, 0.45);
 }
 
+.topic-icon {
+  font-size: 1.05rem;
+  line-height: 1;
+  width: 22px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.topic-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: opacity 0.2s ease, max-width 0.3s ease;
+  max-width: 180px;
+}
+
+/* Collapsed (Minimized) Desktop Rail State */
+.topic-sidebar.is-collapsed {
+  width: 72px;
+  padding: 14px 10px;
+}
+
+.topic-sidebar.is-collapsed .topic-sidebar__head {
+  justify-content: center;
+  gap: 0;
+}
+
+.topic-sidebar.is-collapsed .topic-sidebar__title {
+  opacity: 0;
+  width: 0;
+}
+
+.topic-sidebar.is-collapsed .topic-sidebar__toggle svg {
+  transform: rotate(180deg);
+}
+
+.topic-sidebar.is-collapsed .filter-pill {
+  justify-content: center;
+  gap: 0;
+  padding: 10px 0;
+}
+
+.topic-sidebar.is-collapsed .topic-label {
+  opacity: 0;
+  max-width: 0;
+}
+
+/* Hover Tooltip when Collapsed */
+.topic-sidebar.is-collapsed .filter-pill::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  left: calc(100% + 12px);
+  top: 50%;
+  transform: translateY(-50%) translateX(-6px);
+  padding: 6px 11px;
+  border-radius: 9px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.35);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  z-index: 80;
+}
+
+.topic-sidebar.is-collapsed .filter-pill:hover::after,
+.topic-sidebar.is-collapsed .filter-pill:focus-visible::after {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+.library-main {
+  flex: 1;
+  min-width: 0;
+  transition: all 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .library-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
   gap: 16px;
 }
 
@@ -1505,8 +1671,7 @@ h2 {
   .hero__grid,
   .tracker-layout,
   .charts-grid,
-  .two-col-grid,
-  .library-grid {
+  .two-col-grid {
     grid-template-columns: 1fr;
   }
 
@@ -1514,6 +1679,69 @@ h2 {
   .stats-grid--3,
   .simulator-sliders {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 860px) {
+  .library-workspace {
+    flex-direction: column;
+  }
+
+  .topic-sidebar,
+  .topic-sidebar.is-collapsed {
+    position: static;
+    width: 100%;
+    padding: 14px 16px;
+  }
+
+  .topic-sidebar.is-collapsed .topic-sidebar__head {
+    justify-content: space-between;
+    padding-bottom: 0;
+    margin-bottom: 0;
+    border-bottom-color: transparent;
+  }
+
+  .topic-sidebar.is-collapsed .topic-sidebar__title {
+    opacity: 1;
+    width: auto;
+  }
+
+  .topic-sidebar__toggle svg {
+    transform: rotate(90deg);
+  }
+
+  .topic-sidebar.is-collapsed .topic-sidebar__toggle svg {
+    transform: rotate(-90deg);
+  }
+
+  .filter-bar.topic-sidebar__list {
+    flex-direction: row;
+    flex-wrap: wrap;
+    max-height: 240px;
+    opacity: 1;
+    overflow: hidden;
+  }
+
+  .topic-sidebar.is-collapsed .filter-bar.topic-sidebar__list {
+    max-height: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .filter-pill,
+  .topic-sidebar.is-collapsed .filter-pill {
+    width: auto;
+    padding: 8px 13px;
+    gap: 8px;
+  }
+
+  .topic-sidebar.is-collapsed .topic-label {
+    opacity: 1;
+    max-width: 180px;
+  }
+
+  .topic-sidebar.is-collapsed .filter-pill::after {
+    display: none;
   }
 }
 
