@@ -727,57 +727,60 @@
 
         <!-- Collapsible Topic Sidebar + Article Content Workspace -->
         <div class="library-workspace" id="libraryWorkspace">
-          <aside class="topic-sidebar" id="topicSidebar" aria-label="Daftar topik artikel">
-            <div class="topic-sidebar__head">
-              <span class="topic-sidebar__title" data-i18n="library.sidebarTitle">Bilah Topik</span>
-              <button
-                type="button"
-                class="topic-sidebar__toggle"
-                id="topicSidebarToggle"
-                aria-expanded="true"
-                aria-controls="topicFilterList"
-                title="Minimize bilah topik"
-              >
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <polyline points="15 18 9 12 15 6"></polyline>
-                </svg>
-              </button>
-            </div>
+          <div class="library-sidebar-col">
+            <aside class="topic-sidebar" id="topicSidebar" aria-label="Daftar topik artikel">
+              <div class="topic-sidebar__head">
+                <span class="topic-sidebar__title" data-i18n="library.sidebarTitle">Bilah Topik</span>
+                <button
+                  type="button"
+                  class="topic-sidebar__toggle"
+                  id="topicSidebarToggle"
+                  aria-expanded="true"
+                  aria-controls="topicFilterList"
+                  title="Minimize bilah topik"
+                >
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="15 18 9 12 15 6"></polyline>
+                  </svg>
+                </button>
+              </div>
 
-            <div class="filter-bar topic-sidebar__list" id="topicFilterList" role="group" aria-label="Article topic filter">
-              <button type="button" class="filter-pill is-active" data-topic="all" data-tooltip="Semua Topik" title="Semua Topik">
-                <span class="topic-icon" aria-hidden="true">📚</span>
-                <span class="topic-label" data-i18n="library.filterAll">Semua Topik</span>
-              </button>
-              <button type="button" class="filter-pill" data-topic="nutrition" data-tooltip="Nutrisi &amp; BMI" title="Nutrisi &amp; BMI">
-                <span class="topic-icon" aria-hidden="true">🥗</span>
-                <span class="topic-label" data-i18n="library.filterNutrition">Nutrisi &amp; BMI</span>
-              </button>
-              <button type="button" class="filter-pill" data-topic="hydration" data-tooltip="Hidrasi" title="Hidrasi">
-                <span class="topic-icon" aria-hidden="true">💧</span>
-                <span class="topic-label" data-i18n="library.filterHydration">Hidrasi</span>
-              </button>
-              <button type="button" class="filter-pill" data-topic="sleep" data-tooltip="Tidur" title="Tidur">
-                <span class="topic-icon" aria-hidden="true">🌙</span>
-                <span class="topic-label" data-i18n="library.filterSleep">Tidur</span>
-              </button>
-              <button type="button" class="filter-pill" data-topic="activity" data-tooltip="Olahraga" title="Olahraga">
-                <span class="topic-icon" aria-hidden="true">🏃</span>
-                <span class="topic-label" data-i18n="library.filterActivity">Olahraga</span>
-              </button>
-              <button type="button" class="filter-pill" data-topic="mental" data-tooltip="Kesehatan Mental" title="Kesehatan Mental">
-                <span class="topic-icon" aria-hidden="true">🧠</span>
-                <span class="topic-label" data-i18n="library.filterMental">Kesehatan Mental</span>
-              </button>
+              <div class="filter-bar topic-sidebar__list" id="topicFilterList" role="group" aria-label="Article topic filter">
+                <button type="button" class="filter-pill is-active" data-topic="all" data-tooltip="Semua Topik" title="Semua Topik">
+                  <span class="topic-icon" aria-hidden="true">📚</span>
+                  <span class="topic-label" data-i18n="library.filterAll">Semua Topik</span>
+                </button>
+                <button type="button" class="filter-pill" data-topic="nutrition" data-tooltip="Nutrisi &amp; BMI" title="Nutrisi &amp; BMI">
+                  <span class="topic-icon" aria-hidden="true">🥗</span>
+                  <span class="topic-label" data-i18n="library.filterNutrition">Nutrisi &amp; BMI</span>
+                </button>
+                <button type="button" class="filter-pill" data-topic="hydration" data-tooltip="Hidrasi" title="Hidrasi">
+                  <span class="topic-icon" aria-hidden="true">💧</span>
+                  <span class="topic-label" data-i18n="library.filterHydration">Hidrasi</span>
+                </button>
+                <button type="button" class="filter-pill" data-topic="sleep" data-tooltip="Tidur" title="Tidur">
+                  <span class="topic-icon" aria-hidden="true">🌙</span>
+                  <span class="topic-label" data-i18n="library.filterSleep">Tidur</span>
+                </button>
+                <button type="button" class="filter-pill" data-topic="activity" data-tooltip="Olahraga" title="Olahraga">
+                  <span class="topic-icon" aria-hidden="true">🏃</span>
+                  <span class="topic-label" data-i18n="library.filterActivity">Olahraga</span>
+                </button>
+                <button type="button" class="filter-pill" data-topic="mental" data-tooltip="Kesehatan Mental" title="Kesehatan Mental">
+                  <span class="topic-icon" aria-hidden="true">🧠</span>
+                  <span class="topic-label" data-i18n="library.filterMental">Kesehatan Mental</span>
+                </button>
+              </div>
+            </aside>
+
+            <div id="libraryToggleWrap" class="library-toggle-wrap is-hidden">
+              <span id="articleCountInfo" class="library-count"></span>
+              <button type="button" id="toggleArticlesBtn" class="btn btn--soft btn--xs btn--full-toggle"></button>
             </div>
-          </aside>
+          </div>
 
           <div class="library-main">
             <div id="articleLibraryGrid" class="library-grid"></div>
-            <div id="libraryToggleWrap" class="library-toggle-wrap is-hidden">
-              <span id="articleCountInfo" class="library-count"></span>
-              <button type="button" id="toggleArticlesBtn" class="btn btn--soft btn--xs"></button>
-            </div>
           </div>
         </div>
       </div>
